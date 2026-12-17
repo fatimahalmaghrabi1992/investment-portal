@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بوابة الاستثمار — أمانة منطقة المدينة المنورة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+  :root{
+    --green:#0b5c4c; --green-dark:#0a4a3e; --accent:#6abf4b; --mint:#7cc191; --soft:#e6f0ea;
+    --ink:#1d2b33; --muted:#6b7a80; --bg:#f8f9f9; --card:#fff; --line:#e3e9e6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* HEADER */
+  .topbar{position:sticky;top:0;z-index:1000;background:var(--green-dark);color:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+  .topbar .wrap{display:flex;align-items:center;gap:28px;height:68px}
+  .topbar .logo{height:40px;display:block}
+  .nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+  .nav a{padding:8px 12px;border-radius:10px;font-size:14.5px;font-weight:500;opacity:.88;transition:.2s}
+  .nav a:hover{background:rgba(255,255,255,.1);opacity:1}
+  .nav a.on{background:rgba(255,255,255,.14);opacity:1}
+  .menu-btn{display:none;margin-inline-start:auto;background:none;border:0;color:#fff;cursor:pointer}
+
+  /* PAGES */
+  .page{display:none;animation:pg .45s ease}
+  .page.on{display:block}
+  @keyframes pg{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* HERO VIDEO */
+  .hero{position:relative;height:min(78vh,620px);min-height:420px;overflow:hidden;background:#0a4a3e}
+  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(270deg,rgba(8,60,50,.88) 0%,rgba(8,60,50,.55) 34%,rgba(8,60,50,0) 62%),
+               linear-gradient(0deg,rgba(248,249,249,1) 0%,rgba(248,249,249,0) 14%)}
+  .hero .copy{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;color:#fff}
+  .hero h1{font-size:clamp(36px,5vw,62px);font-weight:700;line-height:1.15;animation:up .9s ease both}
+  .hero p.sub{font-size:clamp(17px,2vw,24px);margin-top:10px;opacity:.95;animation:up .9s .15s ease both}
+  .hero .bar{width:72px;height:4px;border-radius:4px;background:var(--accent);margin-top:22px;animation:up .9s .3s ease both}
+  .hero .ctas{display:flex;gap:12px;margin-top:28px;animation:up .9s .45s ease both}
+  .sound{position:absolute;z-index:3;left:28px;bottom:84px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);
+    background:rgba(0,0,0,.25);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+  @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#fff;
+    border:0;border-radius:12px;padding:12px 22px;font-weight:600;font-size:15.5px;cursor:pointer;transition:.2s}
+  .btn:hover{background:var(--green-dark);transform:translateY(-1px)}
+  .btn.light{background:#fff;color:var(--green-dark)}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.6)}
+  .btn.outline{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+  .btn.outline:hover{background:var(--green);color:#fff}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(10,74,62,.06)}
+  .sec-title{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700}
+  .sec-title svg{color:var(--green);width:28px;height:28px}
+
+  /* EXPLORE */
+  .explore{position:relative;z-index:5;margin-top:-56px;padding:22px 24px 24px}
+  .explore-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .explore-head small{display:block;color:var(--muted);font-size:13px;margin-top:2px;margin-right:38px}
+  .proposal{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:600;font-size:15px;border-bottom:1px solid currentColor}
+  .proposal svg{width:18px;height:18px}
+  .explore-body{display:grid;grid-template-columns:260px 1fr;gap:16px;margin-top:18px}
+  .filters{background:#f4f7f5;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .field label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-bottom:6px}
+  .field label svg{width:18px;height:18px;color:var(--green)}
+  .select{position:relative}
+  .select select,.input{width:100%;appearance:none;border:1px solid var(--line);background:#fff;border-radius:10px;
+    padding:11px 14px;font:inherit;font-size:14px;color:var(--ink)}
+  .select::after{content:"";position:absolute;left:14px;top:50%;width:7px;height:7px;border:solid var(--ink);
+    border-width:0 0 2px 2px;transform:translateY(-70%) rotate(-45deg);pointer-events:none}
+  .filters .btn{margin-top:auto}
+  .reset{background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline}
+  #map{border-radius:14px;min-height:340px;background:#d9cfbf;z-index:1}
+  .leaflet-container{font-family:inherit}
+  .pin{width:38px;height:48px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));transition:transform .2s;transform-origin:50% 100%}
+  .pin:hover,.pin.active{transform:scale(1.18)}
+  .leaflet-popup-content-wrapper{border-radius:14px;padding:0;overflow:hidden}
+  .leaflet-popup-content{margin:0;width:270px!important}
+  .pop{display:flex;gap:10px;padding:12px;direction:rtl}
+  .pop img{width:96px;height:72px;object-fit:cover;border-radius:10px}
+  .tag{display:inline-block;background:var(--mint);color:#fff;font-size:11px;font-weight:600;border-radius:20px;padding:1px 10px}
+  .pop h4{font-size:13.5px;line-height:1.5;margin-top:4px;color:var(--ink)}
+  .pop-link{display:flex;justify-content:center;align-items:center;gap:6px;border-top:1px solid var(--line);padding:9px;
+    color:var(--green)!important;font-weight:600;font-size:13px;direction:rtl}
+
+  .results{margin-top:20px;display:none}
+  .results.on{display:block}
+  .results-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .results-head b{font-size:16px}
+  .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .rcard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;transition:.2s;display:block}
+  .rcard:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(10,74,62,.1)}
+  .rcard img{width:100%;height:130px;object-fit:cover;display:block}
+  .rcard .b{padding:12px 14px}
+  .rcard h4{font-size:14.5px;line-height:1.5;margin:6px 0}
+  .rcard .meta{display:flex;gap:12px;color:var(--muted);font-size:12.5px}
+  .empty{color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+
+  /* INVESTMENT TYPES */
+  .itypes{margin-top:56px}
+  .it-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+  .it-head small{color:var(--muted);font-size:13px}
+  .it-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+  .it{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 20px 20px;min-height:200px;cursor:default;
+    transition:background .35s,transform .35s,box-shadow .35s;outline:none}
+  .it::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--accent),var(--green))}
+  .it::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;left:-60px;bottom:-80px;background:radial-gradient(circle,rgba(106,191,75,.16),transparent 70%);transition:.35s}
+  .it-n{position:absolute;left:18px;top:14px;font-size:38px;font-weight:700;color:#edf3ef;line-height:1;transition:.35s}
+  .it-ic{width:52px;height:52px;border-radius:14px;background:var(--soft);color:var(--green);display:grid;place-items:center;transition:.35s}
+  .it-ic svg{width:26px;height:26px}
+  .it h4{font-size:18px;margin-top:14px;color:var(--green-dark);transition:.35s}
+  .it-s{font-size:13.5px;color:var(--muted);margin-top:2px;transition:.35s}
+  .it-d{font-size:14px;line-height:1.7;max-height:0;opacity:0;overflow:hidden;transition:max-height .4s,opacity .3s,margin .3s;position:relative;z-index:1}
+  .it:hover,.it:focus{background:linear-gradient(160deg,var(--green-dark),#0f6b58);transform:translateY(-6px);box-shadow:0 18px 34px rgba(10,74,62,.22)}
+  .it:hover h4,.it:focus h4{color:#fff}
+  .it:hover .it-s,.it:focus .it-s{color:rgba(255,255,255,.7)}
+  .it:hover .it-ic,.it:focus .it-ic{background:rgba(255,255,255,.14);color:#fff}
+  .it:hover .it-n,.it:focus .it-n{color:rgba(255,255,255,.12)}
+  .it:hover .it-d,.it:focus .it-d{max-height:140px;opacity:1;margin-top:10px;color:#e7f2ec}
+  .it:hover::after,.it:focus::after{transform:scale(1.6)}
+  @media (max-width:900px){.it-grid{grid-template-columns:repeat(2,1fr)}.it{min-height:auto}}
+  @media (max-width:520px){.it-grid{grid-template-columns:1fr}}
+
+  /* GUIDE */
+  .guide{margin-top:56px;position:relative;overflow:hidden;border-radius:18px;
+    background:linear-gradient(90deg,#e4efe8 0%,#eef5f0 100%);display:grid;grid-template-columns:1fr 200px;min-height:210px}
+  .guide-main{padding:22px 28px 26px}
+  .guide-img{background:url(guide.jpg) center/cover no-repeat}
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:20px}
+  .card{background:rgba(255,255,255,.94);border:1px solid #fff;border-radius:16px;padding:20px 10px 18px;line-height:1.45;
+    display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;font-weight:600;font-size:16px;
+    transition:transform .25s, box-shadow .25s}
+  .card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(10,74,62,.13)}
+  .card .gi{width:64px;height:64px;transition:transform .3s}
+  .card:hover .gi{transform:scale(1.08)}
+  .card small{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:-6px}
+
+  /* icon style: line icon resting on a green base bar */
+  .gi .ln{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .gi .ac{fill:var(--accent)}
+  .gi .fl{fill:#fff;stroke:var(--green);stroke-width:2.2;stroke-linejoin:round}
+
+  /* SUPPORT */
+  .support{margin-top:56px;background:linear-gradient(90deg,#e3efe8,#eef5f1);border-radius:18px;
+    display:flex;align-items:center;gap:22px;padding:20px 28px}
+  .support .ic{width:52px;height:52px;color:var(--green)}
+  .support h3{font-size:18px;font-weight:700}
+  .support p{color:var(--muted);font-size:14px}
+  .support .sky{flex:1;align-self:stretch;background:url(sky.png) center/contain no-repeat;opacity:.55;border-inline-start:1px solid #cfe0d6;min-height:60px}
+  .support .btn{border-radius:30px;padding:12px 30px}
+
+  /* INNER PAGE HEAD */
+  .phead{background:linear-gradient(135deg,var(--green-dark),#0f6b58);color:#fff;padding:46px 0 70px;position:relative;overflow:hidden}
+  .phead::after{content:"";position:absolute;inset:auto -10% -60% auto;width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle,rgba(106,191,75,.25),transparent 65%)}
+  .crumbs{font-size:13px;opacity:.8;margin-bottom:8px}
+  .crumbs a:hover{text-decoration:underline}
+  .phead h1{font-size:clamp(28px,3.4vw,40px);line-height:1.3}
+  .phead p{opacity:.9;margin-top:6px;max-width:640px}
+  .pbody{margin-top:-40px;position:relative;z-index:2;padding:28px}
+
+  /* OPPORTUNITY DETAIL (matches the supplied design) */
+  .opp-hero{position:relative;height:clamp(240px,34vw,420px);background:#ccc center/cover no-repeat;border-bottom:10px solid var(--green)}
+  .opp-badge{position:absolute;right:0;bottom:22px;background:var(--green);color:#fff;font-weight:700;
+    font-size:clamp(22px,3vw,40px);padding:10px 28px 12px 34px}
+  .opp-back{position:absolute;top:18px;left:18px}
+  .opp-title{text-align:center;color:var(--green-dark);font-size:clamp(22px,3vw,36px);font-weight:700;line-height:1.6;margin:48px auto 0;max-width:900px}
+  .divider{display:flex;align-items:center;justify-content:center;gap:18px;margin:56px 0 40px;color:var(--green-dark);font-weight:700;font-size:18px}
+  .divider::before,.divider::after{content:"";height:2px;width:min(200px,22vw);background:linear-gradient(90deg,transparent,var(--accent))}
+  .divider::after{transform:scaleX(-1)}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:46px 24px;max-width:960px;margin:0 auto;text-align:center}
+  .fact .gi{width:64px;height:64px;margin:0 auto 10px;display:block}
+  .fact h5{font-size:19px;color:var(--green-dark);font-weight:700}
+  .fact p{color:#3f9a3a;font-weight:600;font-size:18px;margin-top:4px}
+  .reach{display:flex;align-items:center;justify-content:center;gap:40px;margin:70px auto 10px;flex-wrap:wrap}
+  .reach h3{font-size:clamp(20px,2.6vw,30px);color:var(--green-dark);padding-bottom:10px;border-bottom:3px solid;border-image:linear-gradient(90deg,transparent,var(--accent)) 1}
+  .qr{width:150px;height:150px;padding:8px;border-right:3px solid var(--accent);border-top:3px solid var(--accent);background:#fff;display:block}
+  .qr img{width:100%;height:100%}
+  .opp-actions{display:flex;gap:12px;justify-content:center;margin:26px 0 10px;flex-wrap:wrap}
+
+  /* GENERIC CONTENT */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .step{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;position:relative}
+  .step .n{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--green);font-weight:700;display:grid;place-items:center;margin-bottom:10px}
+  .step h4{font-size:16px}
+  .step p{color:var(--muted);font-size:14px;margin-top:4px}
+
+  .timeline{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;position:relative;margin:20px 0 10px}
+  .timeline::before{content:"";position:absolute;top:31px;right:7%;left:7%;height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 14px)}
+  .tl{text-align:center;position:relative;cursor:pointer}
+  .tl .dot{width:64px;height:64px;border-radius:50%;background:#fff;border:2px solid var(--soft);margin:0 auto;display:grid;place-items:center;transition:.25s;position:relative;z-index:1}
+  .tl .dot svg{width:28px;height:28px;color:var(--green)}
+  .tl b{display:block;color:var(--accent);margin-top:8px;font-size:14px}
+  .tl span{font-size:13.5px;font-weight:600;display:block;line-height:1.5}
+  .tl.on .dot{background:var(--green);border-color:var(--green)}
+  .tl.on .dot svg{color:#fff}
+  .tl-detail{margin-top:22px;background:var(--soft);border-radius:14px;padding:18px 20px;min-height:90px}
+  .tl-detail h4{color:var(--green-dark)}
+  .tl-detail p{color:#3c4b51;margin-top:4px}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:30px;padding:8px 18px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .tab svg{width:18px;height:18px;color:var(--green)}
+  .tab.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .tab.on svg{color:#fff}
+  .tabpane{display:none}.tabpane.on{display:block}
+  .docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .doc{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+  .doc .ft{width:42px;height:48px;border-radius:8px;background:var(--soft);color:var(--green);display:grid;place-items:center;font-size:11px;font-weight:700}
+  .doc h5{font-size:14.5px}.doc p{font-size:12.5px;color:var(--muted)}
+  .acc{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:10px;overflow:hidden}
+  .acc summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .acc summary::-webkit-details-marker{display:none}
+  .acc summary::after{content:"+";color:var(--green);font-size:22px;line-height:1}
+  .acc[open] summary::after{content:"–"}
+  .acc p{padding:0 18px 16px;color:#3c4b51}
+  .gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .gloss div{border-right:3px solid var(--accent);background:#fff;border-radius:10px;padding:12px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+  .gloss b{color:var(--green-dark)}.gloss p{font-size:14px;color:#3c4b51;margin-top:2px}
+  .vid{width:100%;border-radius:14px;background:#000;display:block;max-height:520px}
+
+  .split{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start}
+  .feature{display:flex;gap:12px;margin-bottom:16px}
+  .feature .gi{width:48px;height:48px;flex:none}
+  .feature h4{font-size:16px}.feature p{color:var(--muted);font-size:14px}
+  .note{background:#fff8e6;border:1px solid #f2dfa8;color:#7a5a00;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:14px}
+  .form{display:grid;gap:12px}
+  .form textarea{min-height:120px;resize:vertical}
+  .ok{display:none;background:var(--soft);color:var(--green-dark);border-radius:12px;padding:12px 14px;font-weight:600}
+  .ok.on{display:block}
+  .info-list{display:grid;gap:12px}
+  .info-list div,.info-list a{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .info-list svg{color:var(--green)}
+  .info-list a{transition:.2s}.info-list a:hover{border-color:var(--green);background:#f1f8f3}
+
+  /* ===== JOURNEY (from the deck) ===== */
+  .jhead{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:20px;background:linear-gradient(180deg,#eef6f1,#f8f9f9);padding:40px 0 0;overflow:hidden}
+  .jhead h1{font-size:clamp(28px,3.4vw,40px);color:var(--green-dark)}
+  .jhead p{color:#4b5b61}
+  .jhead .crumbs{color:var(--muted);opacity:1}
+  .jsky{height:120px;background:url(sky.png) left bottom/contain no-repeat;opacity:.7}
+  .jcard{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(10,74,62,.05);padding:20px 22px;margin-top:18px}
+  .jcard h3{font-size:19px;display:flex;align-items:center;gap:8px}
+  .jcard h3 small{font-size:14px;color:var(--muted);font-weight:500}
+  .jsearch{display:grid;grid-template-columns:1fr auto;gap:10px 24px;align-items:center;background:linear-gradient(90deg,#e4efe8,#eef5f0);border:0}
+  .jsearch p{color:#3c4b51;font-size:14px}
+  .jsearch .in{display:flex;gap:8px}.jsearch .input{width:250px;font-size:16px;letter-spacing:.06em;text-transform:uppercase}
+  .jdemo{grid-column:1/-1;font-size:13px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .jdemo button{border:1px dashed var(--green);background:#fff;color:var(--green);border-radius:20px;padding:1px 10px;cursor:pointer;font-size:12.5px;direction:ltr}
+  .jerr{display:none;margin-top:12px;background:#fdeeee;color:#9b2c2c;border:1px solid #f3c9c9;border-radius:12px;padding:10px 14px;font-size:14px}
+  .jerr.on{display:block}
+
+  /* general journey: diamonds */
+  .jmap{position:relative;margin-top:14px}
+  .jphases{display:grid;grid-template-columns:2fr 7fr 1fr;gap:10px;margin-bottom:10px;font-size:12px;font-weight:600;text-align:center}
+  .jphases div{border:1px solid;border-bottom:0;border-radius:10px 10px 0 0;padding:4px 6px}
+  .ph-a{color:var(--green);border-color:#bcd9c6!important;background:#f1f8f3}
+  .ph-b{color:#2b7f89;border-color:#bfe0e4!important;background:#eff8f9}
+  .jsteps{display:grid;grid-template-columns:repeat(10,1fr);gap:10px;position:relative}
+  .jsteps::before{content:"";position:absolute;top:32px;right:4%;left:4%;height:2px;background:#d7e2dc}
+  .js{text-align:center;cursor:pointer;position:relative}
+  .js .dm{width:46px;height:46px;margin:9px auto 0;transform:rotate(45deg);border-radius:9px;display:grid;place-items:center;transition:.25s;box-shadow:0 6px 14px rgba(0,0,0,.08)}
+  .js .dm > *{transform:rotate(-45deg)}
+  .js .dm svg{width:22px;height:22px;color:#fff}
+  .js.baladi .dm{background:#8fcf7f}.js.saqifa .dm{background:#6cbcc6}
+  .js .num{display:block;font-weight:700;color:var(--muted);font-size:12px;margin-top:14px}
+  .js span.t{display:block;font-size:13px;font-weight:600;line-height:1.45}
+  .js:hover .dm,.js.on .dm{transform:rotate(45deg) scale(1.15)}
+  .js.on span.t{color:var(--green-dark)}
+  .jlegend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:16px;align-items:center;flex-wrap:wrap}
+  .jlegend i{display:inline-block;width:12px;height:12px;transform:rotate(45deg);border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+  .jdetail{margin-top:14px;background:var(--soft);border-radius:14px;padding:14px 18px}
+  .jdetail h4{color:var(--green-dark)}.jdetail p{color:#3c4b51;font-size:14.5px}
+
+  /* contract stages */
+  .jstage{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:14px;counter-reset:st}
+  .stg3{position:relative;padding:14px 16px 14px 28px;background:#f1f4f5;color:#6b7a80;clip-path:polygon(0 0,calc(100% - 0px) 0,100% 50%,calc(100% - 0px) 100%,0 100%,18px 50%)}
+  .stg3:first-child{border-radius:0 12px 12px 0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,18px 50%)}
+  .stg3:last-child{border-radius:12px 0 0 12px;clip-path:none}
+  .stg3{clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 50%)}
+  .stg3:first-child{clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 50%)}
+  .stg3:last-child{clip-path:none;border-radius:12px 0 0 12px}
+  .stg3 b{display:block;font-size:16px}.stg3 > span:not(.tick){font-size:12.5px;display:block;line-height:1.5}.stg3 span span{display:inline}
+  .stg3.done{background:#dcefe3;color:#1f6b45}
+  .stg3.cur{background:var(--green);color:#fff}
+  .stg3 .tick{float:left;font-size:12px;font-weight:700;background:rgba(255,255,255,.25);border-radius:20px;padding:0 8px}
+  .stg3.done .tick{background:#fff;color:#1f6b45}
+  .jrule{font-size:13px;color:var(--muted);margin-top:10px}
+  /* tracking dashboard */
+  .jdash{display:none}.jdash.on{display:block;animation:pg .4s ease}
+  .jsum{display:grid;grid-template-columns:auto 1fr 1.3fr 1.2fr;gap:0;align-items:center}
+  .jsum > div{padding:4px 20px;border-inline-start:1px solid var(--line)}
+  .jsum > div:first-child{border:0;padding-inline-start:0}
+  .lbl{font-size:12.5px;color:var(--muted)}
+  .jsum .big{font-size:20px;font-weight:700;direction:ltr;text-align:right}
+  .jsum .kv{font-size:14px;margin-top:2px}.jsum .kv b{font-weight:700}
+  .ring{position:relative;width:96px;height:96px}.ring svg{width:100%;height:100%}
+  .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:var(--green-dark)}
+  .ring circle.p{transition:stroke-dashoffset 1s ease}
+  .stt{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:2px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .stt.done{background:#e1f3e7;color:#1f7a45}.stt.prog{background:#fff1d9;color:#b26b00}.stt.none{background:#eceff1;color:#69767c}
+  .stt.sched,.stt.new{background:#e3eefc;color:#2563b5}.stt.closed{background:#e1f3e7;color:#1f7a45}
+  .stt.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .jflow{display:grid;grid-template-columns:repeat(7,1fr);align-items:start;text-align:center}
+  .jf{position:relative}
+  .jf:not(:last-child)::after{content:"";position:absolute;top:30px;left:-22%;width:44%;height:2px;background:#cfdcd5}
+  .jf .c{width:60px;height:60px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:#eef4f1;color:var(--green)}
+  .jf .c svg{width:28px;height:28px}
+  .jf b{display:block;font-size:13.5px;margin-top:8px}
+  .jf .m{width:18px;height:18px;border-radius:50%;margin:6px auto 0;display:grid;place-items:center}
+  .jf.done .m{background:#1f8a5a}.jf.done .m::after{content:"";width:7px;height:4px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+  .jf.prog .c{background:#fff4df;color:#d08a00}.jf.prog .m{border:3px solid #f0a500;background:#fff}
+  .jf.none .c{background:#f1f4f5;color:#7d8a90}.jf.none .m{border:3px solid #c6ced2;background:#fff}
+  .svc{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:14px}
+  .sv{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .sv.done{background:#f1f9f4}.sv.prog{background:#f2f8fd}.sv.none{background:#f6f6fa}
+  .sv h5{display:flex;align-items:center;gap:8px;font-size:14px}
+  .sv h5 svg{width:30px;height:30px;padding:5px;border-radius:50%;background:#fff;color:var(--green);flex:none}
+  .sv .cn{font-size:11.5px;color:var(--muted);direction:ltr;text-align:right}
+  .bar2{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;direction:ltr}
+  .bar2 i{flex:1;height:6px;border-radius:6px;background:#e3e9ec;position:relative;overflow:hidden}
+  .bar2 i::after{content:"";position:absolute;inset:0;width:var(--w);border-radius:6px;background:var(--c,#1f8a5a);transition:width 1s ease}
+  .sv .stg b{display:block;font-size:14px}
+  .sv .more{display:none;font-size:12.5px;color:#4b5b61;border-top:1px dashed var(--line);padding-top:8px}
+  .sv.open .more{display:block}
+  .plus{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;margin:auto auto 0;cursor:pointer;font-size:18px;line-height:1;color:var(--green)}
+  .jgrace{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+  .jgrace .bar2{flex:1;min-width:220px}
+  .jinfo{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}
+  .jinfo div{background:#f7faf8;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+  .jinfo b{display:block;font-size:14.5px}
+  .jtwo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .jtwo .jcard{margin-top:18px}
+  .jt-head{display:flex;justify-content:space-between;align-items:center}
+  .linkbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .counts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
+  .counts .tot{margin-inline-end:auto;font-size:13px;color:var(--muted)}.counts .tot b{display:block;font-size:20px;color:var(--ink)}
+  .counts .stt b{background:#fff;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
+  table.jt{width:100%;border-collapse:collapse;font-size:13.5px}
+  .jt th{background:#f3f6f5;color:#4b5b61;font-weight:600;text-align:right;padding:8px 10px}
+  .jt td{padding:9px 10px;border-bottom:1px solid #eef2f0}
+  .jt tr.x{display:none}.jt.all tr.x{display:table-row}
+  @media (max-width:1000px){
+    .svc{grid-template-columns:repeat(2,1fr)}
+    .jsum{grid-template-columns:1fr 1fr;gap:14px}.jsum > div{border:0;padding:0}
+    .jtwo{grid-template-columns:1fr}
+    .jflow{grid-template-columns:repeat(4,1fr);row-gap:18px}.jf::after{display:none}
+    .jsteps{grid-template-columns:repeat(5,1fr);row-gap:18px}.jsteps::before{display:none}.jphases{display:none}
+    .jhead{grid-template-columns:1fr}.jsky{display:none}
+    .jsearch{grid-template-columns:1fr}.jsearch .input{width:100%}.jsearch .in{width:100%}
+  }
+
+
+  /* ===== APPLY FLOW (compact, details on hover/tap) ===== */
+  .ap-hint{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .ap-stage{display:flex;align-items:center;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+  .ap-stage:last-of-type{border-bottom:0}
+  .ap-tag{flex:0 0 150px;display:flex;align-items:center;gap:10px}
+  .ap-tag .n{width:36px;height:36px;border-radius:10px;background:var(--green);color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
+  .ap-tag b{font-size:14.5px;line-height:1.45;color:var(--green-dark)}
+  .ap-nodes{flex:1;display:flex;align-items:flex-start;position:relative}
+  .ap-nodes::before{content:"";position:absolute;top:27px;right:28px;left:28px;height:2px;background:repeating-linear-gradient(90deg,#b9d3c3 0 6px,transparent 6px 11px)}
+  .nd{flex:1;position:relative;text-align:center;cursor:pointer;outline:none}
+  .nd .c{width:56px;height:56px;border-radius:50%;margin:0 auto;background:#fff;border:2px solid #d4e3da;display:grid;place-items:center;color:var(--green);position:relative;z-index:1;transition:.2s}
+  .nd .c svg{width:24px;height:24px}
+  .nd.dec .c{border-radius:12px;transform:rotate(45deg) scale(.86);background:#f4f7f5}
+  .nd.dec .c svg{transform:rotate(-45deg)}
+  .nd > b{display:block;font-size:13px;font-weight:600;margin-top:8px;line-height:1.45;padding:0 4px}
+  .nd:hover .c,.nd:focus .c,.nd.open .c{background:var(--green);border-color:var(--green);color:#fff}
+  .pop2{position:absolute;top:66px;left:50%;transform:translate(-50%,6px);width:250px;background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 16px 36px rgba(10,74,62,.16);padding:12px 14px;text-align:right;opacity:0;visibility:hidden;transition:.18s;z-index:20;font-size:13.5px}
+  .nd:first-child .pop2{left:auto;right:0;transform:translate(0,6px)}
+  .nd:last-child .pop2{left:0;transform:translate(0,6px)}
+  .nd:hover .pop2,.nd:focus .pop2,.nd.open .pop2{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .nd:first-child:hover .pop2,.nd:first-child:focus .pop2,.nd:first-child.open .pop2,
+  .nd:last-child:hover .pop2,.nd:last-child:focus .pop2,.nd:last-child.open .pop2{transform:translate(0,0)}
+  .pop2 h5{font-size:14px;color:var(--green-dark);margin-bottom:6px}
+  .pop2 .ops{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .pop2 .ops a{background:#e6f3e9;color:#2f7d27;border-radius:20px;padding:2px 10px;font-weight:600;font-size:12.5px}
+  .pop2 .ops a:hover{background:#d3ebd9}
+  .pop2 p{color:#3c4b51;line-height:1.6;margin-bottom:6px}
+  .pop2 .ch{border-top:1px dashed var(--line);padding-top:7px;color:#4b5b61}
+  .pop2 .ch span{color:var(--muted)}
+  .pop2 .yn{display:grid;gap:4px}.pop2 .yn span{font-weight:600}
+  .ap-next{display:flex;align-items:center;gap:12px;margin-top:6px;padding:14px 16px;border-radius:14px;background:#f1f8f3;transition:.2s}
+  .ap-next:hover{background:#e4f1e8}
+  .ap-next .n{width:36px;height:36px;border-radius:10px;border:2px solid var(--green);color:var(--green);font-weight:700;display:grid;place-items:center}
+  .ap-next b{color:var(--green-dark)}.ap-next span{font-size:13px;color:var(--muted);display:block}
+  .ap-next svg{margin-inline-start:auto;color:var(--green)}
+  @media (max-width:900px){
+    .ap-stage{flex-direction:column;align-items:stretch}
+    .ap-tag{flex:none}
+    .ap-nodes{flex-direction:column;gap:10px}
+    .ap-nodes::before{display:none}
+    .nd{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:12px;text-align:right}
+    .nd .c{margin:0}.nd > b{margin:0}
+    .pop2,.nd:first-child .pop2,.nd:last-child .pop2{position:static;grid-column:1/-1;width:auto;transform:none!important;display:none;opacity:1;visibility:visible;box-shadow:none}
+    .nd.open .pop2{display:block}
+  }
+
+  /* FOOTER */
+  footer{margin-top:56px;background:var(--green-dark);color:#fff}
+  footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:26px;padding-bottom:26px;flex-wrap:wrap}
+  footer .logo{height:52px}
+  footer .slogan{font-size:24px;font-weight:600}
+  .contact{display:flex;flex-direction:column;gap:4px;font-size:15px;direction:ltr;align-items:flex-start;letter-spacing:.06em}
+  .contact div,.contact a{display:flex;align-items:center;gap:8px}.contact a:hover{text-decoration:underline}
+  .contact svg{width:16px;height:16px}
+
+  @media (max-width:900px){
+    .nav{display:none;position:absolute;top:68px;right:0;left:0;background:var(--green-dark);flex-direction:column;padding:10px 20px 16px}
+    .nav.open{display:flex}
+    .menu-btn{display:block}
+    .explore-body,.split{grid-template-columns:1fr}
+    #map{height:auto;aspect-ratio:2068/751;min-height:0}
+    .guide{grid-template-columns:1fr}.guide-img{display:none}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .support{flex-wrap:wrap}.support .sky{display:none}
+    .facts{grid-template-columns:repeat(2,1fr)}
+    .timeline{grid-template-columns:1fr;gap:14px}
+    .timeline::before{display:none}
+    .tl{display:flex;align-items:center;gap:14px;text-align:right}
+    .tl .dot{margin:0;width:52px;height:52px}
+    .tl b{margin:0}
+    footer .wrap{justify-content:center;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- reusable icon symbols (line icon on green base bar) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="g-apply" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M18 6h20l9 9v31H18z"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M38 6v9h9M23 21h14M23 27h18M23 33h10"/>
+      <circle fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" cx="43" cy="41" r="8"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m39.5 41 2.6 2.6 4.6-5"/>
+    </symbol>
+    <symbol id="g-journey" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M18 40c0-8 10-6 14-12s10-6 14-12" stroke-dasharray="3 4"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M17 44s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle fill="#6abf4b" cx="17" cy="32" r="2.6"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M47 22s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" cx="47" cy="12" r="2"/>
+    </symbol>
+    <symbol id="g-know" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M8 22c8-2 16-1 24 4v22c-8-5-16-6-24-4z"/><path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M56 22c-8-2-16-1-24 4v22c8-5 16-6 24-4z"/>
+      <path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M32 4v3M22 8l2 2M42 8l-2 2"/><path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M27 19a5 5 0 1 1 10 0c0 2.5-2 3.5-2 5h-6c0-1.5-2-2.5-2-5z"/>
+    </symbol>
+    <symbol id="g-rasil" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <rect fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" x="8" y="16" width="38" height="28" rx="3"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8 19 19 14 19-14"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M40 30l18-10-6 22-6-6-6 4z"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m46 36 12-16"/>
+    </symbol>
+    <symbol id="g-eng" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M12 48V18l14-8v38z"/>
+      <path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M17 22h4M17 29h4M17 36h4M17 43h4"/>
+      <circle fill="#fff" stroke="#0b5c4c" stroke-width="2.2" cx="42" cy="16" r="3.5"/>
+      <path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M40.5 19 32 46M43.5 19 52 46M35 36h14"/>
+    </symbol>
+    <symbol id="g-activity" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <circle fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" cx="20" cy="34" r="5"/><circle fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" cx="32" cy="32" r="5.5"/><circle fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" cx="44" cy="34" r="5"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M11 50c0-5 4-8 9-8s9 3 9 8M23 50c0-6 4-9 9-9s9 3 9 9M35 50c0-5 4-8 9-8s9 3 9 8"/>
+      <rect fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x="12" y="8" width="11" height="9" rx="1"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m32 8 2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z"/><circle fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" cx="47" cy="12" r="5"/>
+    </symbol>
+    <symbol id="g-number" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M10 44c6-1 10-6 16-6h10a3 3 0 0 1 0 6h-8 12l12-8a3 3 0 0 1 4 4L42 50H10z"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M27 18a7 7 0 1 1 14 0c0 4-3 5-3 8h-8c0-3-3-4-3-8z"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M31 30h6M34 2v4M22 8l3 3M46 8l-3 3"/>
+    </symbol>
+    <symbol id="g-location" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M32 56S16 40 16 25a16 16 0 0 1 32 0c0 15-16 31-16 31z"/>
+      <circle fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" cx="32" cy="25" r="9"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M23 25h18M32 16c-4 5-4 13 0 18M32 16c4 5 4 13 0 18"/>
+    </symbol>
+    <symbol id="g-area" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="38" width="44" height="12" rx="1"/>
+      <path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M10 22v10M54 22v10M14 27h36M18 23l-4 4 4 4M46 23l4 4-4 4"/>
+      <path d="M14 38v5M19 38v3M24 38v5M29 38v3M34 38v5M39 38v3M44 38v5M49 38v3" stroke="#0b5c4c" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="g-contract" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M14 4h22l8 8v36H14z"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M36 4v8h8M19 16h12M19 22h16M19 28h8"/>
+      <path fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" d="M28 40l8-6 5 2 7-2 8 6-9 8-6-4-6 3z"/>
+    </symbol>
+    <symbol id="g-grace" viewBox="0 0 64 64">
+      <rect fill="#6abf4b" x="10" y="50" width="44" height="7" rx="1"/>
+      <rect fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" x="10" y="10" width="36" height="34" rx="3"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M10 19h36M18 6v8M38 6v8"/>
+      <path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M16 25h5M24 25h5M32 25h5M16 31h5M24 31h5M16 37h5"/>
+      <circle fill="#fff" stroke="#0b5c4c" stroke-width="2.2" stroke-linejoin="round" cx="44" cy="40" r="9"/><path fill="none" stroke="#0b5c4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M44 35v5l3 2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="#home"><img class="logo" src="logo.png" alt="أمانة منطقة المدينة المنورة"></a>
+    <button class="menu-btn" aria-label="القائمة" onclick="document.querySelector('.nav').classList.toggle('open')">
+      <svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav">
+      <a href="#home" data-r="home">الرئيسية</a>
+      <a href="#opportunities" data-r="opportunities">الفرص الاستثمارية</a>
+      <a href="#journey" data-r="journey">رحلة المستثمر</a>
+      <a href="#knowledge" data-r="knowledge">الأدلة والمعرفة</a>
+      <a href="#rasil" data-r="rasil">رسيل أعمال</a>
+      <a href="#contact" data-r="contact">تواصل معنا</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HOME ============ -->
+<section class="page" id="p-home">
+  <div class="hero">
+    <video id="heroVid" autoplay muted loop playsinline poster="hero-poster.jpg"><source src="hero.mp4" type="video/mp4"></video>
+    <div class="wrap copy">
+      <h1>بوابة الاستثمار</h1>
+      <p class="sub">مع أمانة منطقة المدينة المنورة</p>
+      <div class="bar"></div>
+      <div class="ctas">
+        <a class="btn light" href="#opportunities">استكشف الفرص</a>
+        <a class="btn ghost" href="#journey">رحلة المستثمر</a>
+      </div>
+    </div>
+    <button class="sound" id="soundBtn" aria-label="تشغيل الصوت" title="تشغيل الصوت"></button>
+  </div>
+
+  <main class="wrap">
+    <section class="panel explore" id="explore">
+      <div class="explore-head">
+        <div>
+          <div class="sec-title">
+            <svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="2.6" fill="#fff" stroke="none"/></svg>
+            استكشف الفرص الاستثمارية
+          </div>
+          <small>ابحث عن الفرص المناسبة لك في مواقعها على الخريطة.</small>
+        </div>
+        <a href="https://furas.momah.gov.sa/" target="_blank" rel="noopener" class="proposal">
+          <svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          لتقديم مقترح استثماري
+        </a>
+      </div>
+      <div class="explore-body">
+        <form class="filters" id="searchForm">
+          <div class="field">
+            <label><svg class="i" viewBox="0 0 24 24"><path d="M12 21s6-5.4 6-10.5a6 6 0 1 0-12 0C6 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>الحي</label>
+            <div class="select"><select id="fDistrict"><option value="">اختر الموقع</option></select></div>
+          </div>
+          <div class="field">
+            <label><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>النشاط الاستثماري</label>
+            <div class="select"><select id="fActivity"><option value="">اختر النشاط</option></select></div>
+          </div>
+          <button class="btn" type="submit"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>بحث</button>
+          <button class="reset" type="button" id="resetBtn">عرض كل الفرص</button>
+        </form>
+        <div id="map" role="application" aria-label="خريطة الفرص الاستثمارية"></div>
+      </div>
+      <div class="results" id="results">
+        <div class="results-head"><b id="resCount"></b><a class="proposal" href="#opportunities">كل الفرص</a></div>
+        <div class="rgrid" id="resGrid"></div>
+      </div>
+    </section>
+
+    <section class="itypes">
+      <div class="it-head">
+        <div class="sec-title"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>أنواع الاستثمار</div>
+        <small>مرّر المؤشر على أي نوع لمعرفة المزيد</small>
+      </div>
+      <div class="it-grid">
+        <div class="it" tabindex="0">
+          <span class="it-n">01</span>
+          <div class="it-ic"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 9h16M9 2v4M15 2v4M8 13h3M8 17h3M14 13h2M14 17h2"/></svg></div>
+          <h4>عقود طويلة الأمد</h4>
+          <p class="it-s">إنشاء وتشغيل مشاريع على مواقع الأمانة</p>
+          <p class="it-d">تأجير المواقع الاستثمارية لإنشاء المشاريع وتشغيلها وصيانتها لمدد طويلة، عبر المنافسة العامة على منصة فرص.</p>
+        </div>
+        <div class="it" tabindex="0">
+          <span class="it-n">02</span>
+          <div class="it-ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></div>
+          <h4>الاستثمار المؤقت</h4>
+          <p class="it-s">أنشطة موسمية وقصيرة المدة</p>
+          <p class="it-d">تأجير مواقع لفترة محددة لأنشطة مؤقتة مثل الفعاليات والمواسم والأكشاك والمعارض.</p>
+        </div>
+        <div class="it" tabindex="0">
+          <span class="it-n">03</span>
+          <div class="it-ic"><svg class="i" viewBox="0 0 24 24"><path d="M20 12H7M12 6l-6 6 6 6"/><path d="M4 4v16"/></svg></div>
+          <h4>الاستثمار المباشر</h4>
+          <p class="it-s">تعاقد مباشر في حالات محددة</p>
+          <p class="it-d">التعاقد مع المستثمر مباشرة دون منافسة عامة، في الحالات التي تحددها لائحة التصرف بالعقارات البلدية.</p>
+        </div>
+        <div class="it" tabindex="0">
+          <span class="it-n">04</span>
+          <div class="it-ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></div>
+          <h4>المشاركة بالدخل</h4>
+          <p class="it-s">نسبة من إيرادات المشروع</p>
+          <p class="it-d">تحصل الأمانة على نسبة متفق عليها من إيرادات تشغيل المشروع، بما يحقق شراكة مستدامة مع المستثمر.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide">
+      <div class="guide-main">
+        <div class="sec-title">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="5.5" cy="5.5" r="2.3"/><path d="M18.5 13.5a3.5 3.5 0 0 0-3.5 3.5c0 2.3 3.5 5 3.5 5s3.5-2.7 3.5-5a3.5 3.5 0 0 0-3.5-3.5z"/><path d="M5.5 10.5c0 4 4 3 7 4.5" stroke-dasharray="2 2.5"/></svg>
+          دليل المستثمر
+        </div>
+        <div class="cards">
+          <a class="card" href="#apply"><svg class="gi"><use href="#g-apply"/></svg>التقديم على الفرصة</a>
+          <a class="card" href="#journey"><svg class="gi"><use href="#g-journey"/></svg>رحلة المستثمر</a>
+          <a class="card" href="#knowledge"><svg class="gi"><use href="#g-know"/></svg>الأدلة والمعرفة</a>
+          <a class="card" href="#rasil"><svg class="gi"><use href="#g-rasil"/></svg>رسيل أعمال</a>
+          <a class="card" href="https://www.amana-md.gov.sa/EngOffice" target="_blank" rel="noopener"><svg class="gi"><use href="#g-eng"/></svg>تصنيف المكاتب الهندسية</a>
+        </div>
+      </div>
+      <div class="guide-img" aria-hidden="true"></div>
+    </section>
+
+    <section class="support">
+      <svg class="i ic" viewBox="0 0 48 48"><path d="M8 28v-4a16 16 0 0 1 32 0v4"/><rect x="5" y="26" width="8" height="12" rx="3"/><rect x="35" y="26" width="8" height="12" rx="3"/><path d="M39 38c0 4-4 6-9 6h-4"/></svg>
+      <div><h3>مركز خدمة المستثمرين</h3><p>نحن هنا لمساعدتك والإجابة على استفساراتك</p></div>
+      <div class="sky" aria-hidden="true"></div>
+      <a href="#contact" class="btn">تواصل معنا <svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+    </section>
+  </main>
+</section>
+
+<!-- ============ ALL OPPORTUNITIES ============ -->
+<section class="page" id="p-opportunities">
+  <div class="phead"><div class="wrap">
+    <div class="crumbs"><a href="#home">الرئيسية</a> / الفرص الاستثمارية</div>
+    <h1>الفرص الاستثمارية</h1>
+    <p>الفرص المطروحة لدى أمانة منطقة المدينة المنورة. اختر فرصة لعرض تفاصيلها.</p>
+  </div></div>
+  <div class="wrap"><div class="panel pbody"><div class="rgrid" id="allGrid"></div></div></div>
+</section>
+
+<!-- ============ OPPORTUNITY DETAIL ============ -->
+<section class="page" id="p-opp">
+  <div class="opp-hero" id="oppHero">
+    <a class="btn light opp-back" href="#opportunities"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg>كل الفرص</a>
+    <div class="opp-badge">فرصة استثمارية</div>
+  </div>
+  <div class="wrap">
+    <h2 class="opp-title" id="oppTitle"></h2>
+    <div class="divider">معلومات الفرصة</div>
+    <div class="facts" id="oppFacts"></div>
+    <div class="reach">
+      <a class="qr" href="https://furas.momah.gov.sa/" target="_blank" rel="noopener"><img src="qr.svg" alt="رمز QR لمنصة فرص"></a>
+      <h3>للوصول للفرصة الاستثمارية</h3>
+    </div>
+    <div class="opp-actions">
+      <a class="btn" href="https://furas.momah.gov.sa/" target="_blank" rel="noopener">التقديم عبر منصة فرص</a>
+      <a class="btn outline" href="#" id="oppOnMap">عرض الموقع على الخريطة</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APPLY ============ -->
+<section class="page" id="p-apply">
+  <div class="phead"><div class="wrap">
+    <div class="crumbs"><a href="#home">الرئيسية</a> / دليل المستثمر / التقديم على الفرصة</div>
+    <h1>التقديم على الفرصة</h1>
+    <p>مراحل التقديم من البحث عن الفرصة حتى فتح المظاريف وتقييم العروض، والقناة المعتمدة لكل خطوة.</p>
+  </div></div>
+  <div class="wrap"><div class="panel pbody">
+
+    <div class="ap-hint">مرّر المؤشر على أي خطوة أو اضغط عليها لعرض التفاصيل.</div>
+    <div class="ap-stage">
+      <div class="ap-tag"><span class="n">01</span><b>طرح الموقع الاستثماري</b></div>
+      <div class="ap-nodes" id="apS1"></div>
+    </div>
+    <div class="ap-stage">
+      <div class="ap-tag"><span class="n">02</span><b>فتح المظاريف وتقييم العروض</b></div>
+      <div class="ap-nodes" id="apS2"></div>
+    </div>
+    <a class="ap-next" href="#journey"><span class="n">03</span><div><b>الترسية وتوقيع العقد</b><span>تابع مراحل العقد في رحلة المستثمر</span></div><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+
+    <div class="opp-actions" style="justify-content:flex-start;margin-top:24px">
+      <a class="btn" href="https://furas.momah.gov.sa/" target="_blank" rel="noopener">الانتقال إلى منصة فرص</a>
+      <a class="btn outline" href="#opportunities">تصفح الفرص</a>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ JOURNEY ============ -->
+<section class="page" id="p-journey">
+  <div class="jhead"><div class="wrap" style="display:contents">
+    <div style="padding:0 28px 26px;max-width:620px;margin-inline-start:max(0px,calc((100vw - 1180px)/2))">
+      <div class="crumbs"><a href="#home">الرئيسية</a> / دليل المستثمر / رحلة المستثمر</div>
+      <h1>رحلة المستثمر</h1>
+      <p>متابعة حالة طلبك وخطواتها حتى الحصول على جميع التراخيص</p>
+    </div>
+    <div class="jsky" aria-hidden="true"></div>
+  </div></div>
+
+  <div class="wrap">
+    <form class="jcard jsearch" id="jForm">
+      <div><h3>الاستعلام عن العقد</h3><p>أدخل رقم العقد لعرض بيانات العقد ومرحلته الحالية وحالة التراخيص والزيارات والمخاطبات على الموقع.</p></div>
+      <div class="in">
+        <input class="input" id="jNo" placeholder="C-2026-0000" dir="ltr" required>
+        <button class="btn" type="submit"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>استعلام</button>
+      </div>
+      <div class="jdemo">أرقام تجريبية: <button type="button">C-2026-5012</button><button type="button">C-2026-4587</button><button type="button">C-2025-3120</button><button type="button">C-2024-1876</button></div>
+    </form>
+    <div class="jerr" id="jErr">لم يتم العثور على عقد بهذا الرقم. تأكد من الرقم وحاول مرة أخرى.</div>
+
+    <!-- tracking dashboard -->
+    <div class="jdash" id="jDash">
+      <div class="jcard jsum">
+        <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#e3ecef" stroke-width="10" fill="none"/><circle class="p" id="jRing" cx="50" cy="50" r="42" stroke="#178a6a" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/></svg><b id="jPct"></b></div>
+        <div><b>نسبة الإنجاز الكلية</b><div class="lbl" id="jDoneTxt"></div></div>
+        <div>
+          <div style="display:flex;gap:10px;align-items:center"><b style="color:var(--green-dark);font-size:17px">مرحلة العقد</b><span id="jTrip"></span></div>
+          <div class="kv"><span class="lbl">الخدمة الحالية: </span><b id="jCurSvc"></b></div>
+          <div class="kv"><span class="lbl">المرحلة الحالية: </span><b id="jCurStg"></b></div>
+        </div>
+        <div>
+          <div class="lbl">رقم العقد</div><div class="big" id="jCno"></div>
+          <div class="lbl" style="margin-top:4px">تاريخ تسليم الموقع</div><div class="big" style="font-size:16px" id="jStart"></div>
+        </div>
+      </div>
+
+      <div class="jcard">
+        <h3>بيانات العقد</h3>
+        <div class="jinfo" id="jInfo"></div>
+        <div class="jgrace"><b>مدة السماح</b><span id="jGraceTxt"></span><div class="bar2" id="jGraceBar"><i style="--w:0%;--c:#6abf4b"></i><span></span></div></div>
+      </div>
+
+      <div class="jcard">
+        <h3>مرحلة العقد</h3>
+        <div class="jstage" id="jStage"></div>
+        <div class="jrule">ينتقل العقد إلى مرحلة التشغيل بعد انتهاء مدة السماح واستكمال جميع التراخيص.</div>
+      </div>
+
+      <div class="jcard"><div class="jflow" id="jFlow"></div></div>
+
+      <div class="jcard">
+        <h3>الخدمات <small id="jSvcCount"></small></h3>
+        <div class="svc" id="jSvc"></div>
+      </div>
+
+      <div class="jtwo">
+        <div class="jcard">
+          <div class="jt-head"><h3><svg class="i" viewBox="0 0 24 24" style="color:var(--green)"><path d="M12 21s6-5.4 6-10.5a6 6 0 1 0-12 0C6 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>الزيارات على الموقع</h3><button class="linkbtn" data-tbl="jVisits">عرض الكل</button></div>
+          <div class="counts" id="jVisitCounts"></div>
+          <table class="jt" id="jVisits"><thead><tr><th>التاريخ</th><th>النوع</th><th>الحالة</th><th>الجهة المعنية</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="jcard">
+          <div class="jt-head"><h3><svg class="i" viewBox="0 0 24 24" style="color:var(--green)"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>المخاطبات على الموقع الاستثماري</h3><button class="linkbtn" data-tbl="jLetters">عرض الكل</button></div>
+          <div class="counts" id="jLetterCounts"></div>
+          <table class="jt" id="jLetters"><thead><tr><th>الموضوع</th><th>الجهة</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- general journey (from the deck) -->
+    <div class="jcard" id="jGeneral">
+      <h3>مراحل رحلة المستثمر <small>اضغط على أي مرحلة لعرض تفاصيلها</small></h3>
+      <div class="jmap">
+        <div class="jphases"><div class="ph-a">الترسية</div><div class="ph-b">مرحلة السماح — من تسليم الموقع حتى انتهاء السماح واستكمال التراخيص</div><div class="ph-a">التشغيل</div></div>
+        <div class="jsteps" id="jSteps"></div>
+      </div>
+      <div class="jlegend"><span>المنصة:</span><span><i style="background:#8fcf7f"></i>بلدي</span><span><i style="background:#6cbcc6"></i>سقيفة</span><span style="margin-inline-start:auto">يُمنح المستثمر مدة سماح تصل إلى 10% من مدة العقد.</span></div>
+      <div class="jdetail" id="jDetail"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ KNOWLEDGE ============ -->
+<section class="page" id="p-knowledge">
+  <div class="phead"><div class="wrap">
+    <div class="crumbs"><a href="#home">الرئيسية</a> / دليل المستثمر / الأدلة والمعرفة</div>
+    <h1>الأدلة والمعرفة</h1>
+    <p>كل ما تحتاجه لمعرفة المزيد عن الإجراءات والخدمات الاستثمارية.</p>
+  </div></div>
+  <div class="wrap"><div class="panel pbody">
+    <div class="tabs" id="kTabs">
+      <button class="tab on" data-t="guides"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>الأدلة الإرشادية</button>
+      <button class="tab" data-t="videos"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>المقاطع التوضيحية</button>
+      <button class="tab" data-t="terms"><svg class="i" viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/></svg>المصطلحات الاستثمارية</button>
+      <button class="tab" data-t="faq"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>الأسئلة الشائعة</button>
+    </div>
+    <div class="tabpane on" data-p="guides"><div class="docs">
+      <div class="doc"><div class="ft">PDF</div><div><h5>دليل المستثمر</h5><p>نظرة شاملة على الخدمات والإجراءات</p></div></div>
+      <div class="doc"><div class="ft">PDF</div><div><h5>دليل التقديم على الفرص</h5><p>خطوات التقديم عبر منصة فرص</p></div></div>
+      <div class="doc"><div class="ft">PDF</div><div><h5>دليل الضمانات البنكية</h5><p>متطلبات الضمان والإفراج عنه</p></div></div>
+      <div class="doc"><div class="ft">PDF</div><div><h5>دليل سداد الفواتير</h5><p>طرق السداد ومواعيد الاستحقاق</p></div></div>
+    </div></div>
+    <div class="tabpane" data-p="videos">
+      <video class="vid" controls preload="none" poster="hero-poster.jpg"><source src="hero.mp4" type="video/mp4"></video>
+      <p style="margin-top:10px;font-weight:600">فكر تستثمر — وكالة الاستثمار، أمانة منطقة المدينة المنورة</p>
+    </div>
+    <div class="tabpane" data-p="terms"><div class="gloss">
+      <div><b>الكراسة الاستثمارية</b><p>كراسة الشروط والمواصفات التي توضح متطلبات الفرصة وآلية المنافسة.</p></div>
+      <div><b>الضمان البنكي</b><p>ضمان يقدمه المستثمر مع العطاء لضمان جدية التقديم والالتزام.</p></div>
+      <div><b>مدة العقد</b><p>الفترة الإجمالية لعقد الاستثمار بين المستثمر والأمانة.</p></div>
+      <div><b>فترة السماح</b><p>فترة التجهيز والإنشاء في بداية العقد قبل بدء التشغيل.</p></div>
+      <div><b>الترسية</b><p>اعتماد العطاء الفائز وإشعار المستثمر بذلك.</p></div>
+      <div><b>استلام الموقع</b><p>تسليم الموقع للمستثمر بموجب محضر رسمي لبدء التنفيذ.</p></div>
+    </div></div>
+    <div class="tabpane" data-p="faq">
+      <details class="acc" open><summary>كيف أقدم على فرصة استثمارية؟</summary><p>من خلال منصة «فرص» بعد التسجيل وشراء الكراسة ورفع العطاء قبل موعد الإقفال.</p></details>
+      <details class="acc"><summary>هل يمكنني اقتراح فرصة استثمارية جديدة؟</summary><p>نعم، عبر رابط «لتقديم مقترح استثماري» في صفحة استكشاف الفرص.</p></details>
+      <details class="acc"><summary>متى يُفرج عن الضمان البنكي؟</summary><p>بعد استكمال الإجراءات المطلوبة وفق ما تحدده كراسة الشروط.</p></details>
+      <details class="acc"><summary>كيف أتواصل مع مركز خدمة المستثمرين؟</summary><p>على الرقم 920011940 أو البريد inv@amana-md.gov.sa أو بزيارة المركز.</p></details>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ RASIL ============ -->
+<section class="page" id="p-rasil">
+  <div class="phead"><div class="wrap">
+    <div class="crumbs"><a href="#home">الرئيسية</a> / دليل المستثمر / رسيل أعمال</div>
+    <h1>رسيل أعمال</h1>
+    <p>قدّم خطاباتك ومراسلاتك للأمانة إلكترونياً وتابع حالتها.</p>
+  </div></div>
+  <div class="wrap"><div class="panel pbody split">
+    <div>
+      <div class="feature"><svg class="gi"><use href="#g-rasil"/></svg><div><h4>تقديم الخطابات</h4><p>رفع الخطاب والمرفقات إلكترونياً دون مراجعة حضورية.</p></div></div>
+      <div class="feature"><svg class="gi"><use href="#g-contract"/></svg><div><h4>ربط بالعقد</h4><p>ربط كل خطاب برقم العقد لتسريع المعالجة.</p></div></div>
+      <div class="feature"><svg class="gi"><use href="#g-grace"/></svg><div><h4>متابعة الحالة</h4><p>معرفة حالة الخطاب ومراحل معالجته أولاً بأول.</p></div></div>
+      <a class="btn" href="#" onclick="return false">الدخول إلى رسيل أعمال</a>
+      <div class="note">رابط الدخول للتوضيح فقط — يُضاف الرابط الفعلي للمنصة لاحقاً.</div>
+    </div>
+    <div style="background:var(--soft);border-radius:16px;min-height:280px;background:url(guide.jpg) center/cover"></div>
+  </div></div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="page" id="p-contact">
+  <div class="phead"><div class="wrap">
+    <div class="crumbs"><a href="#home">الرئيسية</a> / تواصل معنا</div>
+    <h1>مركز خدمة المستثمرين</h1>
+    <p>نحن هنا لمساعدتك والإجابة على استفساراتك.</p>
+  </div></div>
+  <div class="wrap"><div class="panel pbody split">
+    <form class="form" id="contactForm">
+      <input class="input" placeholder="الاسم" required>
+      <input class="input" placeholder="البريد الإلكتروني أو الجوال" required>
+      <div class="select"><select><option>نوع الاستفسار</option><option>فرصة استثمارية</option><option>عقد قائم</option><option>سداد فاتورة</option><option>أخرى</option></select></div>
+      <textarea class="input" placeholder="رسالتك"></textarea>
+      <button class="btn" type="submit">إرسال</button>
+      <div class="ok" id="okMsg">هذا نموذج توضيحي — لم تُرسل الرسالة فعلياً.</div>
+    </form>
+    <div class="info-list">
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span dir="ltr">920011940</span></div>
+      <a href="https://api.whatsapp.com/send?phone=966920022940" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg><span>تواصل عبر واتساب</span></a>
+      <a href="mailto:inv@amana-md.gov.sa"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>inv@amana-md.gov.sa</span></a>
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg><span dir="ltr">@AmanaInv</span></div>
+    </div>
+  </div></div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img class="logo" src="logo.png" alt="أمانة منطقة المدينة المنورة">
+    <div class="slogan">فكر تستثمر</div>
+    <div class="contact">
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>920011940</div>
+      <a href="https://api.whatsapp.com/send?phone=966920022940" target="_blank" rel="noopener" title="واتساب"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg>واتساب</a>
+      <a href="mailto:inv@amana-md.gov.sa" title="البريد الإلكتروني"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>inv@amana-md.gov.sa</a>
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>@AmanaInv</div>
+    </div>
+  </div>
+</footer>
+
+<script src="leaflet.js"></script>
+<script>
+/* ---------- DATA ---------- */
+const OPPS = [
+  {id:1, title:"إنشاء وتشغيل وصيانة مبنى متعدد الاستخدامات، على طريق الأمير نايف بن عبد العزيز", short:"إنشاء وتشغيل وصيانة مبنى متعدد الاستخدامات",
+   activity:"تجاري", activityLabel:"مبنى تجاري متعدد الاستخدامات", no:"01-26-003001-63003", district:"جماء أم خالد", area:"3263.98", years:25, grace:24, img:"opp1.jpg", x:931, y:586},
+  {id:2, title:"إنشاء وتشغيل وصيانة حديقة، تقاطع طريق عبد الحميد بن أبي أويس مع طريق عبد الوهاب بن أبي بكر", short:"إنشاء وتشغيل وصيانة حديقة",
+   activity:"حدائق", activityLabel:"حديقة", no:"01-26-003001-63001", district:"الملك فهد", area:"14955.25", years:25, grace:30, img:"opp2.jpg", x:513, y:114},
+  {id:3, title:"إنشاء وتشغيل وصيانة مبنى ترفيهي متعدد الاستخدامات على طريق كورنيش وادي العقيق مع طريق محمد بن عثمان بن خالد", short:"إنشاء وتشغيل وصيانة مبنى ترفيهي متعدد الاستخدامات",
+   activity:"ترفيهي", activityLabel:"مبنى متعدد الاستخدامات", no:"01-26-003001-60002", district:"البركة", area:"12276.94", years:25, grace:30, img:"opp3.jpg", x:1636, y:256},
+  {id:4, title:"إنشاء وتشغيل وصيانة مصنع غسيل رمال على القطعة رقم (17) بمخطط الأمانة رقم (859/ت/1419) على طريق أبو ذر المالكي", short:"إنشاء وتشغيل وصيانة مصنع غسيل رمال",
+   activity:"صناعي", activityLabel:"مصنع غسيل رمال", no:"01-26-003001-59002", district:"أبو مرخة", area:"9296.96", years:15, grace:14, img:"opp4.jpg", x:222, y:277},
+  {id:5, title:"إنشاء وتشغيل وصيانة مبنى متعدد الاستخدامات، تقاطع طريق الهجرة مع طريق حسان بن ثابت رضي الله عنه", short:"إنشاء وتشغيل وصيانة مبنى متعدد الاستخدامات — طريق الهجرة",
+   activity:"تجاري", activityLabel:"مبنى تجاري متعدد الاستخدامات", no:"01-26-003001-60001", district:"الإسكان", area:"737.37", years:20, grace:24, img:"opp5.jpg", x:469, y:434},
+  {id:6, title:"إنشاء وتشغيل وصيانة نادي رياضي ثقافي اجتماعي، تقاطع طريق الإمام مسلم مع طريق الإمام النسائي", short:"إنشاء وتشغيل وصيانة نادي رياضي ثقافي اجتماعي",
+   activity:"رياضي", activityLabel:"نادي رياضي ثقافي اجتماعي", no:"01-26-003001-59001", district:"السلام", area:"16057.03", years:25, grace:30, img:"opp6.jpg", x:1810, y:490},
+];
+const IMG_W=2068, IMG_H=751;
+const FURAS="https://furas.momah.gov.sa/";
+const fmt=n=>Number(n).toFixed(2);
+
+/* ---------- FILTERS ---------- */
+const fD=document.getElementById('fDistrict'), fA=document.getElementById('fActivity');
+[...new Set(OPPS.map(o=>o.district))].forEach(d=>fD.add(new Option(d,d)));
+[...new Set(OPPS.map(o=>o.activity))].forEach(a=>fA.add(new Option(a,a)));
+
+function cardHTML(o){
+  return `<a class="rcard" href="#opp-${o.id}"><img src="${o.img}" alt=""><div class="b">
+    <span class="tag">فرصة استثمارية</span><h4>${o.short}</h4>
+    <div class="meta"><span>حي ${o.district}</span><span>${o.activity}</span><span>${fmt(o.area)} م²</span></div></div></a>`;
+}
+document.getElementById('allGrid').innerHTML=OPPS.map(cardHTML).join('');
+
+/* ---------- MAP ---------- */
+let map, markers={};
+const pinSVG=`<svg class="pin" viewBox="0 0 38 48"><path d="M19 47S3 31 3 18a16 16 0 0 1 32 0c0 13-16 29-16 29z" fill="#0b6b57" stroke="#fff" stroke-width="2"/>
+  <path d="M19 9v17M19 12c-3-3-7-3-9-1 3 0 6 1 9 4M19 12c3-3 7-3 9-1-3 0-6 1-9 4M19 14c-4-1-7 1-8 4 3-2 5-2 8-1M19 14c4-1 7 1 8 4-3-2-5-2-8-1" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+function coverZoom(){const sz=map.getSize();return Math.log2(Math.max(sz.x/IMG_W,sz.y/IMG_H));}
+function fitCover(){const z=coverZoom();map.setMinZoom(z);map.setView([IMG_H/2,IMG_W/2],z);}
+function initMap(){
+  if(map) return;
+  map=L.map('map',{crs:L.CRS.Simple,minZoom:-3,maxZoom:1,zoomSnap:.25,attributionControl:false,zoomControl:true});
+  const b=[[0,0],[IMG_H,IMG_W]];
+  L.imageOverlay('map.jpg',b).addTo(map);
+  map.setMaxBounds(b);
+  fitCover();
+  window.addEventListener('resize',fitCover);
+  OPPS.forEach(o=>{
+    const m=L.marker([IMG_H-o.y,o.x],{icon:L.divIcon({className:'',html:pinSVG,iconSize:[38,48],iconAnchor:[19,47],popupAnchor:[0,-44]})});
+    m.bindPopup(`<div class="pop"><img src="${o.img}" alt=""><div><span class="tag">فرصة استثمارية</span><h4>${o.short}</h4></div></div>
+      <a class="pop-link" href="#opp-${o.id}">عرض التفاصيل <svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>`,{closeButton:false});
+    m.addTo(map); markers[o.id]=m;
+  });
+  if(window.innerWidth>700) markers[1].openPopup();
+}
+function applyFilter(show){
+  const d=fD.value, a=fA.value;
+  const list=OPPS.filter(o=>(!d||o.district===d)&&(!a||o.activity===a));
+  OPPS.forEach(o=>{const m=markers[o.id]; if(list.includes(o)) m.addTo(map); else map.removeLayer(m);});
+  map.closePopup();
+  if(list.length){
+    const grp=L.featureGroup(list.map(o=>markers[o.id]));
+    if(list.length===1){ map.setView(markers[list[0].id].getLatLng(),coverZoom()+0.6); markers[list[0].id].openPopup(); }
+    else map.fitBounds(grp.getBounds().pad(.3),{maxZoom:coverZoom()+0.6}); if(map.getZoom()<coverZoom()) fitCover();
+  }
+  const r=document.getElementById('results');
+  r.classList.toggle('on',show);
+  document.getElementById('resCount').textContent=list.length?`${list.length} فرص مطابقة`:'لا توجد فرص مطابقة';
+  document.getElementById('resGrid').innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty">جرّب حياً أو نشاطاً آخر.</div>';
+}
+document.getElementById('searchForm').addEventListener('submit',e=>{
+  e.preventDefault(); applyFilter(true);
+  const d=fD.value,a=fA.value; const list=OPPS.filter(o=>(!d||o.district===d)&&(!a||o.activity===a));
+  if(list.length===1) setTimeout(()=>location.hash='opp-'+list[0].id,700);   // single match → open its page
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{fD.value='';fA.value='';applyFilter(false);fitCover();});
+
+/* ---------- DETAIL ---------- */
+let focusId=null;
+function renderOpp(id){
+  const o=OPPS.find(x=>x.id==id); if(!o){location.hash='opportunities';return;}
+  document.getElementById('oppHero').style.backgroundImage=`url(${o.img})`;
+  document.getElementById('oppTitle').textContent=o.title;
+  const facts=[
+    ['g-activity','النشاط',o.activityLabel],['g-number','رقم الفرصة',`<span dir="ltr">${o.no}</span>`],['g-location','الموقع','حي '+o.district],
+    ['g-area','المساحة',`${fmt(o.area)} م²`],['g-contract','مدة العقد',`${o.years} سنة`],['g-grace','فترة السماح',`${o.grace} شهر`]];
+  document.getElementById('oppFacts').innerHTML=facts.map(f=>`<div class="fact"><svg class="gi"><use href="#${f[0]}"/></svg><h5>${f[1]}</h5><p>${f[2]}</p></div>`).join('');
+  document.getElementById('oppOnMap').onclick=e=>{e.preventDefault();focusId=o.id;location.hash='home';};
+}
+
+/* ---------- JOURNEY (from the deck) ---------- */
+const IC={
+  apply:'M12 3v3M5 9l2 2M19 9l-2 2M9 18h6M10 21h4M12 6a5 5 0 0 1 3 9v1H9v-1a5 5 0 0 1 3-9z',
+  sign:'M4 20h16M6 16l9-9 3 3-9 9H6zM14 8l3 3',
+  key:'M14 10a4 4 0 1 0-3.5 4L4 20.5V22h3v-2h2v-2h2l1.5-1.5A4 4 0 0 0 14 10zM16 8h.01',
+  map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+  star:'m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  build:'M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 16h3M17.5 15.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  id:'M3 6h18v12H3zM8 11a2 2 0 1 0 0-.01M5.5 16c.5-1.5 1.5-2 2.5-2s2 .5 2.5 2M13 10h5M13 13h4',
+  tower:'M5 21V5l7-2v18M12 8h7v13M8 8h1M8 12h1M8 16h1M15 12h1M15 16h1M3 21h18',
+  cert:'M4 4h16v11H4zM8 8h8M8 11h5M15 15l-1 6 2-1 2 1-1-6',
+  visit:'M12 21s6-5.4 6-10.5a6 6 0 1 0-12 0C6 15.6 12 21 12 21zM9.5 10.5l2 2 3.5-3.5',
+  pin:'M12 21s6-5.4 6-10.5a6 6 0 1 0-12 0C6 15.6 12 21 12 21zM12 8.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  coord:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM14 9.5a2 2 0 1 0-4 0c0 1.5 2 3.5 2 3.5s2-2 2-3.5z',
+  shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4'
+};
+const ico=(k,s='')=>`<svg class="i" viewBox="0 0 24 24"${s}><path d="${IC[k]}"/></svg>`;
+
+const JSTEPS=[
+  ['التقديم على الفرصة الاستثمارية','baladi','apply','اختيار الفرصة وتقديم العطاء إلكترونياً عبر منصة فرص.'],
+  ['توقيع العقد','baladi','sign','توقيع عقد الاستثمار بين المستثمر والأمانة بعد الترسية.'],
+  ['تسليم الموقع','baladi','key','تسليم الموقع للمستثمر بموجب محضر رسمي، وتبدأ معه مدة السماح.'],
+  ['القرار المساحي','saqifa','map','إصدار القرار المساحي وبيانات الموقع من الوكالة المساعدة للأراضي والمساحة.'],
+  ['المشاريع المميزة','saqifa','star','إصدار رخصة المشاريع المميزة للموقع الاستثماري.'],
+  ['رخصة الإنشاء','baladi','build','إصدار رخصة البناء من وكالة المباني لبدء أعمال الإنشاء.'],
+  ['بطاقة منسوب','saqifa','id','إصدار بطاقة منسوب الموقع.'],
+  ['شهادة الإشغال','baladi','tower','إصدار شهادة الإشغال بعد اكتمال أعمال الإنشاء.'],
+  ['الشهادة التجارية','baladi','cert','إصدار الشهادة التجارية تمهيداً لبدء التشغيل.'],
+  ['الزيارات الميدانية','saqifa','visit','متابعة وكالة الاستثمار للموقع ميدانياً خلال مدة السماح وبعد التشغيل.']
+];
+const jStepsEl=document.getElementById('jSteps');
+jStepsEl.innerHTML=JSTEPS.map((s,i)=>`<div class="js ${s[1]}" data-i="${i}"><div class="dm"><div>${ico(s[2])}</div></div><span class="num">${String(i+1).padStart(2,'0')}</span><span class="t">${s[0]}</span></div>`).join('');
+function jShow(i){
+  jStepsEl.querySelectorAll('.js').forEach((e,k)=>e.classList.toggle('on',k===i));
+  const s=JSTEPS[i];
+  document.getElementById('jDetail').innerHTML=`<h4>${String(i+1).padStart(2,'0')} — ${s[0]}</h4><p>${s[3]} <span class="lbl">(المنصة: ${s[1]==='baladi'?'بلدي':'سقيفة'})</span></p>`;
+}
+jStepsEl.addEventListener('click',e=>{const t=e.target.closest('.js'); if(t) jShow(+t.dataset.i);});
+jShow(0);
+
+/* tracking: sample contracts */
+const SVC=[['موقع استثماري','pin'],['القرار المساحي','coord'],['الرخص المميزة','star'],['رخصة الإنشاء','build'],['رخصة تنسيق المشاريع','map'],['شهادة إشغال','tower'],['الامتثال التجاري','shield']];
+const ST={done:'مكتمل',prog:'تحت الإجراء',none:'لم يبدأ'};
+const CONTRACTS={
+  'C-2026-5012':{investor:'شركة أركان المدينة',opp:5,start:'2026/11/15',end:'2046/11/14',awarded:'2026/11/10',handover:null,grace:18,elapsed:0,
+    svc:[[0,'none','لم يبدأ',''],[0,'none','لم يبدأ',''],[0,'none','لم يبدأ',''],[0,'none','لم يبدأ',''],[0,'none','لم يبدأ',''],[0,'none','لم يبدأ','']],
+    visits:[['2026/11/25','معاينة قبل التسليم','sched','وكالة الاستثمار']],
+    letters:[['إشعار الترسية','وكالة الاستثمار','2026/11/10','closed'],['موعد تسليم الموقع','وكالة الاستثمار','2026/11/16','new']]},
+  'C-2026-4587':{awarded:'2026/08/10',handover:'2026/09/01',end:'2051/08/14',investor:'مؤسسة طيبة للتطوير',opp:1,start:'2026/08/15',grace:24,elapsed:2,
+    svc:[[100,'done','إصدار القرار','2026/09/06'],[100,'done','إصدار الرخصة','2026/09/20'],[40,'prog','مراجعة الطلب','2026/11/12'],[70,'prog','المراجعة','2026/11/15'],[0,'none','لم يبدأ',''],[0,'none','لم يبدأ','']],
+    visits:[['2026/09/10','زيارة تفقدية','done','البلدية'],['2026/09/05','تسليم مستندات','sched','الجهة المختصة'],['2026/09/01','متابعة أعمال الموقع','prog','الجهة المختصة']],
+    letters:[['طلب استكمال المستندات','الجهة الاستثمارية','2026/09/08','prog'],['اعتماد المخطط','البلدية','2026/09/05','closed'],['توضيح متطلبات الرخصة','الجهة المختصة','2026/09/02','new'],['إشعار تسليم الموقع','وكالة الاستثمار','2026/08/28','closed'],['طلب تعديل مسار طريق','وكالة البنية التحتية','2026/08/25','prog']]},
+  'C-2025-3120':{awarded:'2025/11/20',handover:'2025/12/15',end:'2040/11/30',investor:'شركة الواحة للاستثمار الصناعي',opp:4,start:'2025/12/01',grace:18,elapsed:11,
+    svc:[[65,'prog','الدراسة','2026/11/02'],[0,'none','لم يبدأ',''],[0,'none','لم يبدأ',''],[0,'none','لم يبدأ',''],[0,'none','لم يبدأ',''],[0,'none','لم يبدأ','']],
+    visits:[['2026/10/20','زيارة تفقدية','done','وكالة الاستثمار'],['2026/12/01','زيارة متابعة','sched','وكالة الاستثمار']],
+    letters:[['طلب إصدار القرار المساحي','الوكالة المساعدة للأراضي','2026/10/05','prog'],['تأكيد ملكية الموقع','إدارة الأراضي','2026/09/14','closed']]},
+  'C-2024-1876':{investor:'شركة المدينة للترفيه',opp:3,start:'2024/02/20',end:'2049/02/19',awarded:'2024/02/05',handover:'2024/03/01',operation:'2026/09/01',grace:30,elapsed:30,
+    svc:[[100,'done','إصدار القرار','2024/03/20'],[100,'done','إصدار الرخصة','2024/05/02'],[100,'done','إصدار الرخصة','2024/07/15'],[100,'done','إصدار الرخصة','2024/08/01'],[100,'done','إصدار الشهادة','2026/07/10'],[100,'done','مستوفٍ','2026/08/20']],
+    visits:[['2026/11/05','زيارة متابعة التشغيل','sched','وكالة الاستثمار'],['2026/08/25','زيارة ما قبل التشغيل','done','وكالة الاستثمار'],['2026/07/12','معاينة اكتمال الإنشاء','done','وكالة المباني'],['2025/10/02','زيارة تفقدية','done','وكالة الاستثمار'],['2025/03/18','متابعة أعمال الموقع','done','البلدية']],
+    letters:[['إشعار بدء التشغيل','وكالة الاستثمار','2026/09/01','closed'],['طلب الشهادة التجارية','الجهة المختصة','2026/08/10','closed'],['اعتماد شهادة الإشغال','وكالة المباني','2026/07/10','closed'],['تمديد مؤقت لمدة السماح','وكالة الاستثمار','2026/05/02','closed']]}
+};
+const VST={done:'مكتملة',sched:'مجدولة',prog:'تحت الإجراء'}, LST={new:'جديدة',prog:'تحت المعالجة',closed:'مغلقة'};
+const pill=(cls,txt,dot)=>`<span class="stt ${cls}${dot?' dot':''}">${txt}</span>`;
+function countsHTML(list,map,idx,label){
+  const c={}; list.forEach(r=>c[r[idx]]=(c[r[idx]]||0)+1);
+  return `<div class="tot">${label}<b>${list.length}</b></div>`+Object.keys(map).filter(k=>c[k]).map(k=>`<span class="stt ${k}"><b>${c[k]}</b>${map[k]}</span>`).join('');
+}
+function jLookup(raw){
+  const no=String(raw).trim().toUpperCase().replace(/\s/g,'');
+  const c=CONTRACTS[no], dash=document.getElementById('jDash'), err=document.getElementById('jErr');
+  if(!c){err.classList.add('on');dash.classList.remove('on');return;}
+  err.classList.remove('on');
+  const o=OPPS.find(x=>x.id===c.opp); c.grace=o.grace;
+  const done=c.svc.filter(s=>s[1]==='done').length, pct=Math.round(c.svc.reduce((a,s)=>a+s[0],0)/c.svc.length);
+  const cur=c.svc.findIndex(s=>s[1]==='prog');
+  const allDone=done===c.svc.length;
+  document.getElementById('jCno').textContent=no;
+  document.getElementById('jStart').textContent=c.handover||'لم يتم التسليم';
+  document.getElementById('jPct').textContent=pct+'%';
+  document.getElementById('jDoneTxt').innerHTML=`تم إنجاز <b>${done}</b> من <b>${c.svc.length}</b> خدمات`;
+  // contract stage: الترسية → السماح (after handover) → التشغيل (grace ended AND all licences done)
+  const graceOver=c.handover&&c.elapsed>=c.grace;
+  const stage=!c.handover?0:(graceOver&&allDone?2:1);
+  const SN=['الترسية','مرحلة السماح','التشغيل'];
+  document.getElementById('jTrip').innerHTML=pill(stage===2?'done':'prog',SN[stage]);
+  const why=stage===1?(allDone?'التراخيص مكتملة — بانتظار انتهاء مدة السماح':(graceOver?'انتهت مدة السماح — بانتظار استكمال التراخيص':'جارية: استكمال التراخيص خلال مدة السماح')):'';
+  const subs=[`تاريخ الترسية: <span dir="ltr">${c.awarded}</span>`+(stage===0?'<br>بانتظار تسليم الموقع':''),
+    c.handover?`من تسليم الموقع <span dir="ltr">${c.handover}</span>`+(why?'<br>'+why:''):'تبدأ بعد تسليم الموقع',
+    stage===2?`بدء التشغيل: <span dir="ltr">${c.operation}</span>`:'بعد انتهاء السماح واستكمال التراخيص'];
+  document.getElementById('jStage').innerHTML=SN.map((n,i)=>`<div class="stg3 ${i<stage?'done':i===stage?'cur':''}">${i<stage?'<span class="tick">✓ مكتملة</span>':i===stage?'<span class="tick">الحالية</span>':''}<b>${n}</b><span>${subs[i]}</span></div>`).join('');
+  const nxt=cur>=0?cur:c.svc.findIndex(s=>s[1]==='none');
+  document.getElementById('jCurSvc').textContent=nxt>=0?SVC[nxt+1][0]:'جميع التراخيص مكتملة';
+  document.getElementById('jCurStg').textContent=nxt>=0?c.svc[nxt][2]:'—';
+  const ring=document.getElementById('jRing'); ring.style.strokeDashoffset=263.9; setTimeout(()=>ring.style.strokeDashoffset=263.9*(1-pct/100),40);
+
+  const d=v=>`<span dir="ltr">${v}</span>`;
+  const rows=[['تاريخ بداية العقد',d(c.start)],['تاريخ نهاية العقد',d(c.end)],['مدة العقد',o.years+' سنة'],
+    ['تاريخ تسليم الموقع',c.handover?d(c.handover):'<span class="stt prog">لم يتم التسليم</span>'],
+    ['المستثمر',c.investor],['الفرصة',`<a href="#opp-${o.id}" style="color:var(--green);text-decoration:underline">${o.short}</a>`],['رقم الفرصة',`<span dir="ltr">${o.no}</span>`],
+    ['الموقع','حي '+o.district],['النشاط',o.activityLabel],['المساحة',fmt(o.area)+' م²']];
+  document.getElementById('jInfo').innerHTML=rows.map(r=>`<div><span class="lbl">${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  const rem=Math.max(0,c.grace-c.elapsed), gp=Math.min(100,Math.round(c.elapsed/c.grace*100));
+  document.getElementById('jGraceTxt').innerHTML=!c.handover?`${c.grace} شهراً · تبدأ بعد تسليم الموقع`:`${c.grace} شهراً · المنقضي ${c.elapsed} · المتبقي <b>${rem}</b>`+(rem===0?' '+pill('done','انتهت مدة السماح'):'');
+  const gb=document.querySelector('#jGraceBar i'); gb.style.setProperty('--w','0%'); setTimeout(()=>gb.style.setProperty('--w',gp+'%'),40);
+  document.querySelector('#jGraceBar span').textContent=gp+'%';
+
+  // flow: first node (investment site) always done
+  const fstat=[ c.handover?'done':'prog', ...c.svc.map(s=>s[1]) ];
+  document.getElementById('jFlow').innerHTML=SVC.map((s,i)=>`<div class="jf ${fstat[i]}"><div class="c">${ico(s[1])}</div><b>${s[0]}</b><div class="m"></div></div>`).join('');
+
+  document.getElementById('jSvcCount').textContent=c.svc.length+' خدمات';
+  const colors={done:'#1f8a5a',prog:'#3b8fdc',none:'#c6ced2'};
+  document.getElementById('jSvc').innerHTML=c.svc.map((s,i)=>{const sv=SVC[i+1];return `<div class="sv ${s[1]}">
+      <h5>${ico(sv[1])}${sv[0]}</h5><div class="cn">${no} :رقم العقد</div>
+      <div>${pill(s[1],ST[s[1]])}</div>
+      <div class="bar2"><span>${s[0]}%</span><i style="--w:0%;--c:${colors[s[1]]}" data-w="${s[0]}%"></i></div>
+      <div class="stg"><span class="lbl">المرحلة الحالية</span><b>${s[2]}</b></div>
+      <div class="more">${s[3]?'آخر تحديث: <span dir="ltr">'+s[3]+'</span><br>':''}مصدر البيانات: منصة بلدي</div>
+      <button class="plus" type="button" aria-label="تفاصيل">+</button></div>`;}).join('');
+  setTimeout(()=>document.querySelectorAll('#jSvc .bar2 i').forEach(b=>b.style.setProperty('--w',b.dataset.w)),40);
+
+  document.getElementById('jVisitCounts').innerHTML=countsHTML(c.visits,VST,2,'عدد الزيارات');
+  document.querySelector('#jVisits tbody').innerHTML=c.visits.map((v,i)=>`<tr class="${i>2?'x':''}"><td dir="ltr" style="text-align:right">${v[0]}</td><td>${v[1]}</td><td>${pill(v[2],VST[v[2]],1)}</td><td>${v[3]}</td></tr>`).join('');
+  document.getElementById('jLetterCounts').innerHTML=countsHTML(c.letters,LST,3,'عدد المخاطبات');
+  document.querySelector('#jLetters tbody').innerHTML=c.letters.map((l,i)=>`<tr class="${i>2?'x':''}"><td>${l[0]}</td><td>${l[1]}</td><td dir="ltr" style="text-align:right">${l[2]}</td><td>${pill(l[3],LST[l[3]],1)}</td></tr>`).join('');
+  document.querySelectorAll('.linkbtn').forEach(b=>{const t=document.getElementById(b.dataset.tbl); t.classList.remove('all'); b.textContent='عرض الكل'; b.style.display=t.querySelectorAll('tr.x').length?'':'none';});
+
+  dash.classList.add('on');
+}
+document.getElementById('jForm').addEventListener('submit',e=>{e.preventDefault();jLookup(document.getElementById('jNo').value);});
+document.querySelectorAll('.jdemo button').forEach(b=>b.addEventListener('click',()=>{document.getElementById('jNo').value=b.textContent;jLookup(b.textContent);}));
+document.getElementById('jSvc').addEventListener('click',e=>{const p=e.target.closest('.plus'); if(!p) return; const c=p.closest('.sv'); c.classList.toggle('open'); p.textContent=c.classList.contains('open')?'–':'+';});
+document.querySelectorAll('.linkbtn').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.tbl); t.classList.toggle('all'); b.textContent=t.classList.contains('all')?'عرض أقل':'عرض الكل';}));
+
+
+
+/* ---------- APPLY FLOW ---------- */
+const AP_IC={search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5',apply:'M7 3h7l5 5v13H7zM14 3v5h5M10 14l2 2 4-4',
+  book:'M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z',upload:'M12 15V4M8 8l4-4 4 4M5 15v4h14v-4',
+  env:'M3 9l9-6 9 6v11H3zM3 9l9 6 9-6',q:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01',eval:'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4'};
+const INQ='<a href="#contact">استفسار</a>', PROP='<a href="https://furas.momah.gov.sa/" target="_blank" rel="noopener">تقديم مقترح استثماري</a>';
+const FUR='منصة فرص', BOTH='منصة فرص أو مركز خدمة المستثمرين';
+const AP1=[
+  ['search','البحث عن الفرصة','البحث عن الفرصة الاستثمارية',[INQ,PROP,'<a href="#opportunities">استكشف الفرص</a>'],'',BOTH],
+  ['apply','التقديم على الفرصة','التقديم على الفرصة الاستثمارية',[INQ],'',BOTH],
+  ['book','شراء الكراسة','شراء كراسة الشروط والمواصفات',[],'',FUR],
+  ['upload','رفع العطاء والضمان','تقديم المستندات ورفع العطاء والضمان البنكي',[],'',BOTH]
+];
+const AP2=[
+  ['env','فتح المظاريف','جلسة فتح المظاريف',[],'يتم الانتقال لتسييل الضمان البنكي للعروض غير المرسلة للتقييم.','مركز خدمة المستثمرين'],
+  ['q','بحاجة لعرض فني؟','بحاجة لعرض فني؟',[],'<div class="yn"><span style="color:#1f7a45">نعم ← تقييم العروض الفنية</span><span style="color:#c0392b">لا ← الترسية</span></div>','',true],
+  ['eval','تقييم العروض الفنية','تقييم العروض الفنية',[],'بعد التقييم تنتقل العروض إلى قرار الترسية.','']
+];
+function apRender(id,list){
+  document.getElementById(id).innerHTML=list.map(n=>`<div class="nd${n[6]?' dec':''}" tabindex="0">
+    <div class="c"><svg class="i" viewBox="0 0 24 24"><path d="${AP_IC[n[0]]}"/></svg></div><b>${n[1]}</b>
+    <div class="pop2"><h5>${n[2]}</h5>${n[3].length?`<div class="ops">${n[3].join('')}</div>`:''}${n[4]?(n[4].startsWith('<')?n[4]:`<p>${n[4]}</p>`):''}${n[5]?`<div class="ch"><span>القناة: </span>${n[5]}</div>`:''}</div></div>`).join('');
+}
+apRender('apS1',AP1); apRender('apS2',AP2);
+document.addEventListener('click',e=>{
+  const nd=e.target.closest('.nd');
+  if(e.target.closest('.pop2 a')) return;
+  document.querySelectorAll('.nd.open').forEach(x=>{if(x!==nd)x.classList.remove('open');});
+  if(nd) nd.classList.toggle('open');
+});
+
+/* ---------- KNOWLEDGE TABS ---------- */
+document.getElementById('kTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab'); if(!b) return;
+  document.querySelectorAll('#kTabs .tab').forEach(t=>t.classList.toggle('on',t===b));
+  document.querySelectorAll('#p-knowledge .tabpane').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.t));
+});
+
+/* ---------- CONTACT ---------- */
+document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('okMsg').classList.add('on');});
+
+/* ---------- VIDEO SOUND ---------- */
+const vid=document.getElementById('heroVid'), sb=document.getElementById('soundBtn');
+const icoOff='<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></svg>';
+const icoOn='<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+sb.innerHTML=icoOff;
+sb.addEventListener('click',()=>{try{vid.muted=!vid.muted; if(!vid.muted) vid.play(); sb.innerHTML=vid.muted?icoOff:icoOn;}catch(e){}});
+
+/* ---------- ROUTER ---------- */
+function route(){
+  const h=(location.hash||'#home').slice(1);
+  let page=h, oppId=null;
+  if(h.startsWith('opp-')){page='opp';oppId=h.slice(4);}
+  if(!document.getElementById('p-'+page)) page='home';
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+page));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===page||(page==='opp'&&a.dataset.r==='opportunities')));
+  document.querySelector('.nav').classList.remove('open');
+  if(page!=='home'){ try{vid.pause();}catch(e){} } else { try{vid.play();}catch(e){} }
+  if(page==='opp') renderOpp(oppId);
+  if(page==='home'){
+    initMap(); setTimeout(()=>{map.invalidateSize(); if(!focusId) fitCover();
+      if(focusId){const m=markers[focusId]; m.addTo(map); map.setView(m.getLatLng(),coverZoom()+0.6); m.openPopup();
+        document.getElementById('explore').scrollIntoView({block:'center'}); focusId=null;}},60);
+  }
+  if(!(page==='home'&&focusId)) window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
